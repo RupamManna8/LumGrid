@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback, useContext } from "react";
+import { memo, useState, useEffect, useCallback, useContext } from "react";
 import { Link } from "react-router-dom";
 import { Heart, ShoppingBag, Star } from "lucide-react";
-import { motion } from "framer-motion";
 import { AuthContext } from "../context/AuthContext";
 import { useToast } from "./ui/Toast";
 import { formatInr } from "../utils/currency";
 import { fetchWithTimeout } from "../utils/fetchWithTimeout";
 
-export const ProductCard = ({ product }) => {
+export const ProductCard = memo(({ product }) => {
   const { showToast } = useToast();
   const {
     user,
@@ -169,6 +168,7 @@ export const ProductCard = ({ product }) => {
           src={product.images?.[0] || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
         />
 
@@ -182,35 +182,33 @@ export const ProductCard = ({ product }) => {
         {/* Action Controls Overlay: Always visible on touch/mobile, hover-revealed on desktop */}
         <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
           {/* Wishlist Button */}
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.9 }}
             onClick={handleToggleWishlist}
-            className={`w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInWishlist
+            className={`w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center shadow-sm transition-[background-color,color,transform] duration-100 active:scale-90 touch-manipulation ${isInWishlist
               ? "bg-rose-500 text-white"
-              : "bg-white/95 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
+              : "bg-white/95 text-brand-text dark:bg-brand-dark/95 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
               }`}
             title={isInWishlist ? "Remove from wishlist" : "Save to wishlist"}
             aria-label="Wishlist"
           >
             <Heart size={14} className={isInWishlist ? "fill-white" : ""} />
-          </motion.button>
+          </button>
 
           {/* Quick Cart Button */}
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.9 }}
             onClick={handleToggleCart}
             disabled={product.stock < 1}
-            className={`w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInCart
+            className={`w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center shadow-sm transition-[background-color,color,transform] duration-100 active:scale-90 touch-manipulation ${isInCart
               ? "bg-brand-dark text-white dark:bg-brand-orange"
-              : "bg-white/95 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
+              : "bg-white/95 text-brand-text dark:bg-brand-dark/95 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
               } ${product.stock < 1 ? "opacity-40 cursor-not-allowed" : ""}`}
             title={isInCart ? "Remove from cart" : "Quick Add to cart"}
             aria-label="Add to cart"
           >
             <ShoppingBag size={14} />
-          </motion.button>
+          </button>
         </div>
 
         {/* Out of Stock Overlay */}
@@ -264,4 +262,6 @@ export const ProductCard = ({ product }) => {
       </div>
     </Link>
   );
-};
+});
+
+ProductCard.displayName = "ProductCard";

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getReturnPath, saveReturnPath } from "../utils/authRedirect.js";
@@ -193,7 +193,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     try {
       fetch(`${serverUrl}/api/auth/logout`, {
         method: "GET",
@@ -208,34 +208,47 @@ export const AuthProvider = ({ children }) => {
     } catch {
       // ignore logout reset failure
     }
-  };
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({
+      user,
+      isAuthenticated,
+      products,
+      setProducts,
+      setUser,
+      handleGoogleLogin,
+      cartItems,
+      setCartItems,
+      wishlistItems,
+      setWishlistItems,
+      setIsAuthenticated,
+      checkoutItems,
+      setCheckoutItems,
+      login,
+      signup,
+      logout,
+      loading,
+      serverUrl,
+      theme,
+      updateTheme,
+      getReturnPath,
+    }),
+    [
+      user,
+      isAuthenticated,
+      products,
+      cartItems,
+      wishlistItems,
+      checkoutItems,
+      logout,
+      loading,
+      theme,
+    ]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated,
-        products,
-        setProducts,
-        setUser,
-        handleGoogleLogin,
-        cartItems,
-        setCartItems,
-        wishlistItems,
-        setWishlistItems,
-        setIsAuthenticated,
-        checkoutItems,
-        setCheckoutItems,
-        login,
-        signup,
-        logout,
-        loading,
-        serverUrl,
-        theme,
-        updateTheme,
-        getReturnPath,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

@@ -218,6 +218,8 @@ export const History = () => {
                       <img
                         src={p.picture || "/placeholder.png"}
                         alt={p.name}
+                        loading="lazy"
+                        decoding="async"
                         onClick={() => p.product && navigate(`/product/${p.product}`)}
                         className="w-14 h-14 rounded-xl object-cover bg-brand-border/20 border border-brand-border dark:border-brand-dark-border cursor-pointer flex-shrink-0 hover:opacity-80 transition-opacity"
                       />

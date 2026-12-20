@@ -1,4 +1,5 @@
-import { useEffect,useState, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import {
   BrowserRouter,
   Routes,
@@ -95,36 +96,40 @@ const AuthLayout = () => (
 /* ------------------ AppContent ------------------ */
 function AppContent() {
   const { serverUrl } = useContext(AuthContext);
-  const [isReady, setIsReady] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [serverOffline, setServerOffline] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     const checkServer = async () => {
       try {
-        const res = await fetchWithTimeout(serverUrl, {}, 8000);
-        const data = await res.json();
-
-        if (data.message === "done") {
-          setIsReady(true);
+        const res = await fetchWithTimeout(
+          serverUrl,
+          { signal: controller.signal },
+          8000
+        );
+        const data = await res.json().catch(() => ({}));
+        setServerOffline(!(res.ok && data.message === "done"));
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          setServerOffline(true);
         }
-      } catch {
-        // Server unavailable
-      } finally {
-        setLoading(false);
       }
     };
 
     checkServer();
+    return () => controller.abort();
   }, [serverUrl]);
-
-  // 🔹 Loader while checking server
-  if (loading) return <AppLoader />;
-
-  // 🔹 Optional: fallback if server not ready
-  if (!isReady) return <div>Server not ready</div>;
 
   return (
     <Suspense fallback={<AppLoader />}>
+      {serverOffline && (
+        <div
+          role="status"
+          className="bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-200 px-4 py-2 text-center text-xs font-medium"
+        >
+          Connecting to LumGrid services… Some live data may take a moment to load.
+        </div>
+      )}
       <Routes>
         {/* MAIN APP LAYOUT */}
         <Route element={<MainLayout />}>
@@ -158,13 +163,15 @@ function AppContent() {
 /* ------------------ App Root ------------------ */
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <AppContent />
-        </ToastProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AuthProvider>
+          <ToastProvider>
+            <AppContent />
+          </ToastProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

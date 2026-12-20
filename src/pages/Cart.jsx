@@ -204,6 +204,8 @@ export const Cart = () => {
                     <img
                       src={item.productImage || "/placeholder.png"}
                       alt={item.productName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </Link>
